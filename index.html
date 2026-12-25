@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task tide</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef4fb;--ink:#12234a;--card:#fff;--sea:#1f6feb;--foam:#7cc4ff;--done:#0f9d76;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1630;--ink:#e8f0ff;--card:#152347;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:1.5rem 1rem 4rem}
+h1{font-size:2.2rem;margin:0 0 1rem}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit;border-radius:.6rem;border:2px solid var(--sea);background:var(--card);padding:.55rem .9rem}
+button{cursor:pointer}
+.primary{background:var(--sea);color:#fff}
+.tank{position:relative;width:13rem;height:13rem;margin:1.5rem auto;border-radius:50%;overflow:hidden;background:var(--card);border:6px solid var(--sea)}
+.water{position:absolute;left:-50%;width:200%;height:200%;top:100%;transition:top 1s ease}
+.water::before{content:"";position:absolute;inset:0;background:var(--foam);border-radius:43%;animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#pct{position:absolute;inset:0;display:grid;place-items:center;font-size:2.6rem;font-weight:700}
+.week{display:flex;gap:.5rem;height:7rem;align-items:flex-end;margin:1rem 0}
+.day{flex:1;text-align:center;font-size:.8rem;height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.bar{background:var(--sea);border-radius:.3rem;min-height:3px;transition:height .8s ease}
+form{display:flex;gap:.5rem}form input{flex:1;min-width:0}
+ul{list-style:none;padding:0}
+li{display:flex;gap:.7rem;align-items:center;background:var(--card);padding:.7rem;border-radius:.7rem;margin:.5rem 0;transition:transform .3s,opacity .3s}
+li span{flex:1;overflow-wrap:anywhere}
+li.done span{text-decoration:line-through;opacity:.6}
+li.done .tick{background:var(--done);border-color:var(--done);color:#fff;animation:pop .4s}
+li.leaving{opacity:0;transform:translateX(3rem)}
+.tick{width:2.4rem;height:2.4rem;padding:0;border-radius:50%}
+@keyframes pop{50%{transform:scale(1.35)}}
+select{width:100%}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Task tide</h1>
+  <p id="msg" role="status">Sign in to see your Google Tasks.</p>
+  <button id="signin" class="primary">Sign in with Google</button>
+
+  <section id="app" hidden>
+    <select id="lists" aria-label="Task list"></select>
+    <div class="tank"><div class="water" id="water"></div><div id="pct"></div></div>
+    <p>Completed in the last 7 days</p>
+    <div class="week" id="week"></div>
+    <form id="add">
+      <input id="title" placeholder="New task" aria-label="New task" required>
+      <button class="primary">Add</button>
+    </form>
+    <ul id="tasks"></ul>
+    <button id="signout">Sign out</button>
+  </section>
+</main>
+
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script>
+// Paste your OAuth Client ID here
+const CLIENT_ID = 'YOUR_CLIENT_ID.apps.googleusercontent.com';
+
+const $ = id => document.getElementById(id);
+const API = 'https://tasks.googleapis.com/tasks/v1';
+let token = null, client = null, tasks = [];
+
+async function api(path, method = 'GET', body) {
+  const res = await fetch(API + path, {
+    method,
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: body && JSON.stringify(body)
+  });
+  if (res.status === 401) { signedOut('Your session expired. Sign in again.'); throw new Error('expired'); }
+  if (!res.ok) throw new Error('Google Tasks error ' + res.status);
+  return res.status === 204 ? null : res.json();
+}
+
+async function run(fn) {
+  try { $('msg').textContent = ''; await fn(); }
+  catch (e) { if (e.message !== 'expired') $('msg').textContent = e.message + '. Try again.'; }
+}
+
+async function getAll(path) {
+  let items = [], page = '';
+  do {
+    const data = await api(path + (page ? '&pageToken=' + page : ''));
+    items = items.concat(data.items || []);
+    page = data.nextPageToken;
+  } while (page);
+  return items;
+}
+
+const listPath = () => `/lists/${$('lists').value}/tasks`;
+
+async function loadLists() {
+  const lists = await getAll('/users/@me/lists?maxResults=100');
+  $('lists').replaceChildren(...lists.map(l => new Option(l.title, l.id)));
+  await loadTasks();
+}
+
+async function loadTasks() {
+  tasks = await getAll(listPath() + '?maxResults=100&showCompleted=true&showHidden=true');
+  render();
+}
+
+function render() {
+  const done = tasks.filter(t => t.status === 'completed');
+  const pct = tasks.length ? Math.round(done.length / tasks.length * 100) : 0;
+  $('pct').textContent = pct + '%';
+  $('water').style.top = (100 - pct) + '%';
+
+  const days = [...Array(7)].map((_, i) => {
+    const d = new Date(); d.setDate(d.getDate() - 6 + i);
+    const count = done.filter(t => new Date(t.completed).toDateString() === d.toDateString()).length;
+    return { name: d.toLocaleDateString(undefined, { weekday: 'short' }), count };
+  });
+  const max = Math.max(1, ...days.map(d => d.count));
+  $('week').innerHTML = days.map(d =>
+    `<div class="day">${d.count}<div class="bar" style="height:${d.count / max * 65}%"></div>${d.name}</div>`).join('');
+
+  // Open tasks first, then the 10 most recently completed
+  const open = tasks.filter(t => t.status !== 'completed');
+  const recent = done.sort((a, b) => b.completed.localeCompare(a.completed)).slice(0, 10);
+  $('tasks').replaceChildren(...[...open, ...recent].map(row));
+  if (!tasks.length) $('msg').textContent = 'No tasks yet. Add your first one below.';
+}
+
+function row(t) {
+  const li = document.createElement('li');
+  const isDone = t.status === 'completed';
+  if (isDone) li.className = 'done';
+
+  const tick = document.createElement('button');
+  tick.className = 'tick';
+  tick.textContent = isDone ? '✓' : '';
+  tick.setAttribute('aria-label', isDone ? 'Mark as not done' : 'Mark as done');
+  tick.onclick = () => run(async () => {
+    li.classList.toggle('done');
+    await api(`${listPath()}/${t.id}`, 'PATCH', { status: isDone ? 'needsAction' : 'completed' });
+    await loadTasks();
+  });
+
+  const name = document.createElement('span');
+  name.textContent = t.title || '(untitled)';
+
+  const del = document.createElement('button');
+  del.textContent = 'Delete';
+  del.onclick = () => {
+    if (!confirm('Delete this task from Google Tasks?')) return;
+    run(async () => {
+      await api(`${listPath()}/${t.id}`, 'DELETE');
+      li.classList.add('leaving');
+      setTimeout(() => run(loadTasks), 300);
+    });
+  };
+
+  li.append(tick, name, del);
+  return li;
+}
+
+function signedOut(text) {
+  token = null;
+  $('app').hidden = true;
+  $('signin').hidden = false;
+  $('msg').textContent = text;
+}
+
+$('signin').onclick = () => {
+  if (!window.google) { $('msg').textContent = 'Google sign-in is still loading. Try again in a moment.'; return; }
+  client = client || google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope: 'https://www.googleapis.com/auth/tasks',
+    callback: res => {
+      if (res.error) return signedOut('Sign-in failed. Try again.');
+      token = res.access_token;
+      $('signin').hidden = true;
+      $('app').hidden = false;
+      run(loadLists);
+    }
+  });
+  client.requestAccessToken();
+};
+
+$('signout').onclick = () => {
+  google.accounts.oauth2.revoke(token);
+  signedOut('Signed out.');
+};
+$('lists').onchange = () => run(loadTasks);
+$('add').onsubmit = e => {
+  e.preventDefault();
+  run(async () => {
+    await api(listPath(), 'POST', { title: $('title').value });
+    $('title').value = '';
+    await loadTasks();
+  });
+};
+</script>
+</body>
+</html>
