@@ -1,267 +1,234 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Task grove</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#f1fbf4;--glass:rgba(255,255,255,.1);--leaf:#6ee7a0;--water:#38bdf8;--sun:#ffd166;color-scheme:dark}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;background:linear-gradient(135deg,#0b2b3c,#134e4a,#2b2a5e,#0b2b3c) 0 0/400% 400%;animation:sky 24s ease infinite}
-@keyframes sky{50%{background-position:100% 100%}}
-.fly{position:fixed;bottom:-10px;width:6px;height:6px;border-radius:50%;background:var(--sun);box-shadow:0 0 12px var(--sun);animation:rise linear infinite;pointer-events:none}
-@keyframes rise{50%{translate:40px -55vh}to{translate:-20px -110vh;opacity:0}}
-header,main{max-width:64rem;margin:auto;padding:1rem;position:relative}
-header{display:flex;gap:.6rem;align-items:center}
-h1{font:700 clamp(1.8rem,6vw,2.8rem) Fraunces,serif;margin:0;flex:1}
-button,input{font:inherit;color:inherit;background:var(--glass);border:1px solid rgba(255,255,255,.25);border-radius:.8rem;padding:.55rem .9rem}
-button{cursor:pointer;transition:transform .2s,background .3s}
-button:hover{transform:translateY(-2px)}button:active{transform:scale(.94)}
-.primary,.tab.on{background:var(--leaf);color:#06291c;font-weight:700}
-#msg{text-align:center}
-#welcome{text-align:center;margin-top:18vh}
-#tabs{display:flex;gap:.5rem;overflow-x:auto;padding:.3rem 0 .8rem}
-.tab{white-space:nowrap}
-.grid{display:grid;gap:1rem}
-@media(min-width:760px){.grid{grid-template-columns:20rem 1fr;align-items:start}}
-.panel{background:var(--glass);border-radius:1.4rem;padding:1rem;backdrop-filter:blur(10px)}
-.tank{position:relative;width:11rem;height:11rem;margin:auto;border-radius:50%;overflow:hidden;border:5px solid var(--water)}
-.water{position:absolute;left:-50%;width:200%;height:200%;top:100%;transition:top 1.5s ease}
-.water i{position:absolute;inset:0;background:var(--water);border-radius:43%;animation:spin 7s linear infinite}
-.water i+i{opacity:.45;border-radius:40%;animation-duration:11s}
-@keyframes spin{to{transform:rotate(360deg)}}
-#pct{position:absolute;inset:0;display:grid;place-items:center;font:700 2.4rem Fraunces,serif;text-shadow:0 2px 8px #000}
-svg{display:block;width:100%;max-width:16rem;margin:auto}
-.stage{opacity:0;transform:scale(.2);transform-origin:100px 175px;transition:opacity .8s,transform 1.2s cubic-bezier(.3,1.5,.5,1)}
-.stage.on{opacity:1;transform:scale(var(--s,1))}
-.sway{transform-origin:100px 175px;animation:sway 4s ease-in-out infinite alternate}
-@keyframes sway{from{rotate:-2deg}to{rotate:2deg}}
-#stageName{text-align:center;margin:.3rem 0;font-weight:700}
-form{display:flex;flex-wrap:wrap;gap:.5rem}#title{flex:1 1 12rem;min-width:0}
-ul{list-style:none;padding:0;margin:.8rem 0 0}
-li{display:flex;gap:.7rem;align-items:center;background:var(--glass);padding:.7rem;border-radius:1rem;margin:.5rem 0;animation:in .45s both}
-@keyframes in{from{opacity:0;transform:translateY(14px)}}
-li span{flex:1;overflow-wrap:anywhere}
-li.done span{text-decoration:line-through;opacity:.65}
-.tick{width:2.4rem;height:2.4rem;padding:0;border-radius:50%;flex:none}
-.done .tick{background:var(--leaf);color:#06291c;animation:pop .5s}
-@keyframes pop{50%{transform:scale(1.4) rotate(15deg)}}
-.burst{position:fixed;pointer-events:none;z-index:9;font-size:1.3rem}
-dialog{width:min(30rem,92vw);max-height:80vh;color:var(--ink);background:#123b45;border:1px solid var(--leaf);border-radius:1.4rem}
-dialog[open]{animation:in .35s}dialog::backdrop{background:rgba(0,0,0,.6)}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fly,.burst{display:none}}
-</style>
-</head>
-<body>
-<header>
-  <h1>Task grove</h1>
-  <button id="cal" aria-label="Tasks by day" title="Tasks by day" hidden>📅</button>
-  <button id="signout" hidden>Sign out</button>
-</header>
-<main>
-  <p id="msg" role="status"></p>
-  <div id="welcome"><p>Finish your tasks and watch your tree grow.</p><button id="signin" class="primary">Sign in with Google</button></div>
-  <div id="app" hidden>
-    <nav id="tabs"></nav>
-    <div class="grid">
-      <section class="panel">
-        <svg viewBox="0 0 200 200" role="img" aria-label="Growing tree">
-          <ellipse cx="100" cy="180" rx="75" ry="10" fill="#7a5236"/>
-          <g class="stage" id="s0"><ellipse cx="100" cy="171" rx="9" ry="7" fill="#d9a066"/></g>
-          <g class="stage" id="s1"><g class="sway" stroke="#6ee7a0" stroke-width="5" fill="#6ee7a0"><path d="M100 177V145"/><ellipse cx="88" cy="143" rx="13" ry="6"/><ellipse cx="112" cy="143" rx="13" ry="6"/></g></g>
-          <g class="stage" id="s2"><g class="sway" stroke="#4ade80" stroke-width="6" fill="#4ade80"><path d="M100 177V100"/><ellipse cx="80" cy="150" rx="20" ry="9"/><ellipse cx="120" cy="134" rx="20" ry="9"/><ellipse cx="82" cy="116" rx="18" ry="8"/><ellipse cx="100" cy="95" rx="10" ry="18"/></g></g>
-          <g class="stage" id="s3"><g class="sway"><path d="M90 178L95 105H105L110 178Z" fill="#a0673f"/><g fill="#34d399"><circle cx="100" cy="65" r="42"/><circle cx="65" cy="95" r="32"/><circle cx="135" cy="95" r="32"/><circle cx="100" cy="100" r="30"/></g><g id="fruit" fill="#ffd166"><circle cx="80" cy="65" r="6"/><circle cx="122" cy="75" r="6"/><circle cx="65" cy="102" r="6"/><circle cx="108" cy="105" r="6"/><circle cx="138" cy="100" r="6"/></g></g></g>
-        </svg>
-        <p id="stageName"></p>
-        <div class="tank"><div class="water" id="water"><i></i><i></i></div><div id="pct"></div></div>
-      </section>
-      <section class="panel">
-        <form id="add">
-          <input id="title" placeholder="New task" aria-label="New task" required>
-          <input id="due" type="date" aria-label="Due date">
-          <button class="primary">Add task</button>
-        </form>
-        <ul id="tasks"></ul>
-      </section>
-    </div>
-  </div>
-</main>
-<dialog id="dayBox">
-  <label>Tasks for <input type="date" id="day"></label>
-  <ul id="dayTasks"></ul>
-  <button id="close">Close</button>
-</dialog>
+:root{--card:#151517;--line:#29292d;--mute:#8b8b93;--blue:#6ea0f7;--green:#46c98a;--red:#f0645a;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#0a0a0b;color:#f4f4f5;font:15px/1.5 Manrope,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit;background:#1d1d20;border:1px solid var(--line);border-radius:999px;padding:.5rem .9rem}
+button{cursor:pointer;transition:.25s}button:active{transform:scale(.93)}
+.on{background:#fff!important;color:#000}
+#shell{max-width:76rem;margin:auto;padding:1rem 1rem 6rem 5.5rem}
+nav{position:fixed;left:.8rem;top:1rem;bottom:1rem;width:3.8rem;display:flex;flex-direction:column;justify-content:center;gap:.8rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:2rem;z-index:2}
+nav button{width:2.8rem;height:2.8rem;padding:0;border-radius:1rem}
+header{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+h1{font-size:1.7rem;font-weight:600;margin:.3rem 0}h2{font-size:1.1rem;font-weight:600;margin:0 0 .6rem}
+.grid{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1.4rem;padding:1.1rem;animation:in .5s both;min-width:0}
+@keyframes in{from{opacity:0;transform:translateY(16px)}}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.scroll{display:flex;gap:.4rem;overflow-x:auto;margin:.6rem 0}.scroll button{white-space:nowrap}
+.item{display:flex;gap:.7rem;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--line);animation:in .4s both}
+.item span{flex:1;overflow-wrap:anywhere}small{color:var(--mute);display:block}.late small{color:var(--red)}
+.tick{width:2rem;height:2rem;padding:0;flex:none}.done .tick{background:var(--green);color:#000}.done b{text-decoration:line-through;opacity:.55}
+summary{cursor:pointer;color:var(--mute);margin-top:.7rem}
+.big{font-size:2.3rem;font-weight:700}
+svg{display:block;width:100%;max-width:15rem;margin:auto}
+.sway{transform-origin:100px 180px;animation:sway 3s ease-in-out infinite alternate}@keyframes sway{from{rotate:-3deg}to{rotate:3deg}}
+.flow{animation:flow 3s linear infinite}@keyframes flow{to{transform:translateX(-100px)}}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem;text-align:center}
+.cal button{padding:.45rem 0;border-radius:.7rem;position:relative}
+.cal .has::after{content:"";position:absolute;bottom:3px;left:calc(50% - 2px);width:4px;height:4px;border-radius:9px;background:var(--blue)}
+.cal .sel{background:var(--blue);color:#000}
+.bars{display:flex;gap:4px;height:9rem;align-items:flex-end}.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:.65rem;color:var(--mute)}
+.bars i{display:block;transition:height .8s}
+meter{width:100%}
+@media(max-width:640px){#shell{padding-left:1rem}nav{top:auto;left:1rem;right:1rem;width:auto;height:3.8rem;flex-direction:row}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="shell">
+<header><h1 id="heading">Task grove</h1><button id="signout" hidden>Sign out</button></header>
+<p id="msg" role="status"></p>
+<button id="signin" class="on">Sign in with Google</button>
+<div id="app" hidden>
+<nav><button data-v="overview" title="Overview">🏠</button><button data-v="insights" title="Insights">📈</button><button data-v="focus" title="Focus">⏱️</button></nav>
+
+<section id="overview">
+ <div class="scroll" id="tabs"></div>
+ <div class="grid">
+  <div class="card"><h2>All tasks in this list</h2><div id="tree"></div><p id="treeText"></p></div>
+  <div class="card"><h2>Due today</h2><div id="wave"></div><p id="waveText"></p></div>
+  <div class="card"><h2>Tasks</h2>
+   <form id="add" class="row"><input id="title" placeholder="New task" required><input type="date" id="due" aria-label="Due date"><input type="time" id="time" aria-label="Time"><button class="on">Add task</button></form>
+   <div id="tasks"></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><button id="prev">‹</button><h2 id="month"></h2><button id="next">›</button></div><div class="cal" id="cal"></div><div id="dayTasks"></div></div>
+ </div>
+</section>
+
+<section id="insights" hidden>
+ <div class="grid">
+  <div class="card"><h2>Scheduled tasks</h2><div class="big" id="score"></div><p id="summary"></p></div>
+  <div class="card"><h2>Last 14 days by due date</h2><div class="bars" id="bars"></div><small>Green: done. Red: missed or still open.</small></div>
+  <div class="card"><h2>How often you follow through</h2><div id="habits"></div></div>
+  <div class="card"><h2>Missed tasks</h2><div id="missed"></div></div>
+ </div>
+</section>
+
+<section id="focus" hidden>
+ <div class="grid">
+  <div class="card"><h2>Focus session</h2>
+   <div class="row"><select id="kind"><option value="tree">Tree</option><option value="flower">Flower</option><option value="pet">Pet (egg to hen)</option><option value="wave">Wave</option></select>
+   <input type="number" id="mins" min="1" max="180" value="30" style="width:6rem" aria-label="Minutes">minutes <button id="start" class="on">Start</button></div>
+   <div id="grow"></div><div class="big" id="clock" style="text-align:center"></div></div>
+  <div class="card"><h2>Your collection</h2><div id="collection"></div></div>
+ </div>
+</section>
+</div></div>
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
-const CLIENT_ID = '1043195542525-sarkif6lg84m48oneqqing5sog3a73pa.apps.googleusercontent.com';
-const API = 'https://tasks.googleapis.com/tasks/v1';
-const $ = id => document.getElementById(id);
-let token, client, lists = [], current;
-const today = () => new Date().toLocaleDateString('en-CA');
+const CLIENT_ID='1043195542525-sarkif6lg84m48oneqqing5sog3a73pa.apps.googleusercontent.com';
+const API='https://tasks.googleapis.com/tasks/v1', VAULT='Task grove collection';
+const $=id=>document.getElementById(id);
+const iso=d=>new Date(d).toLocaleDateString('en-CA');
+const today=()=>iso(Date.now());
+const dueOf=t=>t.due?t.due.slice(0,10):'';
+const isDone=t=>t.status==='completed';
+const timeOf=t=>((t.notes||'')+' '+(t.title||'')).match(/(?:⏰|@)\s*(\d{1,2}:\d{2}(?:\s*[ap]m)?)/i)?.[1]||'';
+const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||'';if(text!=null)e.textContent=text;return e};
+const store={get(){try{return JSON.parse(localStorage.getItem('focus'))}catch{return null}},set(v){try{v?localStorage.setItem('focus',JSON.stringify(v)):localStorage.removeItem('focus')}catch{}}};
+let token,client,lists=[],vault,current,month=new Date(),picked=today(),day=today(),session=store.get(),saving=false,showDone={};
 
-for (let i = 0; i < 18; i++) {
-  const f = document.createElement('div');
-  f.className = 'fly';
-  f.style.cssText = `left:${Math.random() * 100}%;animation-duration:${9 + Math.random() * 14}s;animation-delay:-${Math.random() * 20}s`;
-  document.body.prepend(f);
+async function api(path,method='GET',body){
+ const r=await fetch(API+path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+ if(r.status===401){signedOut('Session expired. Sign in again.');throw new Error('expired')}
+ if(!r.ok)throw new Error('Google Tasks error '+r.status);
+ return r.status===204?null:r.json();
+}
+async function run(fn){try{$('msg').textContent='';await fn()}catch(e){if(e.message!=='expired')$('msg').textContent=e.message+'. Try again.'}}
+async function getAll(path){let out=[],page='';do{const d=await api(path+(page?'&pageToken='+page:''));out=out.concat(d.items||[]);page=d.nextPageToken}while(page);return out}
+const load=async l=>l.tasks=await getAll(`/lists/${l.id}/tasks?maxResults=100&showCompleted=true&showHidden=true`);
+async function loadAll(){
+ const all=await getAll('/users/@me/lists?maxResults=100');
+ await Promise.all(all.map(load));
+ vault=all.find(l=>l.title===VAULT);
+ lists=all.filter(l=>l!==vault);
+ current=lists.find(l=>l.id===current?.id)||lists[0];
+ render();
 }
 
-async function api(path, method = 'GET', body) {
-  const res = await fetch(API + path, {
-    method,
-    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-    body: body && JSON.stringify(body)
+// Drawings: p runs from 0 to 1
+function art(kind,p){
+ const phase=`style="animation-delay:-${Date.now()%6000}ms"`, c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+ let s='';
+ if(kind==='wave'){
+  let d='M0 0';for(let i=0;i<4;i++)d+='q25 -12 50 0t50 0';
+  return `<svg viewBox="0 0 200 200"><clipPath id="round"><circle cx="100" cy="100" r="85"/></clipPath><g clip-path="url(#round)"><g transform="translate(0 ${190-p*190})"><path class="flow" ${phase} d="${d}V220H0Z" fill="#6ea0f7"/></g></g><circle cx="100" cy="100" r="88" fill="none" stroke="#6ea0f7" stroke-width="4"/><text x="100" y="112" text-anchor="middle" font-size="36" font-weight="700" fill="#fff">${Math.round(p*100)}%</text></svg>`;
+ }
+ if(kind==='pet'){
+  if(p<.4)s=`<ellipse cx="100" cy="140" rx="30" ry="40" fill="#f5e9d0"/>`+(p>.2?'<path d="M72 135l14 -10 12 14 14 -15 17 12" fill="none" stroke="#6b5b45" stroke-width="3"/>':'');
+  else{const r=22+p*28;s=c(100,180-r,r,p<1?'#ffd84d':'#fff')+c(100,180-r*2,r*.65,p<1?'#ffd84d':'#fff')+c(90,178-r*2,4,'#111')+c(110,178-r*2,4,'#111')+`<path d="M92 ${188-r*2}h16l-8 12z" fill="#fb8c3c"/>`+(p===1?c(92,178-r*2.65,9,'#f0645a')+c(108,178-r*2.65,9,'#f0645a'):'')}
+ }else if(p<.12)s=c(100,173,8,'#d9a066');
+ else{const h=20+p*90,top=180-h;
+  s=`<path d="M100 180V${top}" stroke="${kind==='tree'?'#a0673f':'#46c98a'}" stroke-width="${kind==='tree'?4+p*10:5}"/>`;
+  if(kind==='tree'){const r=8+p*34;s+=c(100,top,r,'#46c98a')+c(100-r*.8,top+r*.6,r*.7,'#3bb37b')+c(100+r*.8,top+r*.6,r*.7,'#5dda9c');if(p===1)s+=c(85,top,6,'#ffd166')+c(118,top+12,6,'#ffd166')+c(105,top-20,6,'#ffd166')}
+  else{s+=`<ellipse cx="82" cy="155" rx="18" ry="7" fill="#46c98a"/><ellipse cx="118" cy="140" rx="18" ry="7" fill="#46c98a"/>`;const r=p<.5?0:(p-.4)*32;for(let a=0;a<6;a++)s+=c(100+Math.cos(a)*r,top+Math.sin(a*1.047)*r,r*.75,'#f27bb5');if(p<1&&p<.5)s+=c(100,top,8,'#f27bb5');else s+=c(100,top,r*.6,'#ffd166')}
+ }
+ return `<svg viewBox="0 0 200 200"><ellipse cx="100" cy="183" rx="65" ry="8" fill="#3a2b20"/><g class="sway" ${phase}>${s}</g></svg>`;
+}
+
+function row(t,l){
+ const done=isDone(t),d=dueOf(t),time=timeOf(t);
+ const r=el('div','item'+(done?' done':d&&d<today()?' late':''));
+ const change=(method,body)=>run(async()=>{await api(`/lists/${l.id}/tasks/${t.id}`,method,body);await load(l);render()});
+ const tick=el('button','tick',done?'✓':'');tick.setAttribute('aria-label',done?'Mark as not done':'Mark as done');
+ tick.onclick=()=>change('PATCH',{status:done?'needsAction':'completed'});
+ const name=el('span');name.append(el('b','',t.title||'(untitled)'),el('small','',[d,time,l.title].filter(Boolean).join(', ')));
+ const del=el('button','tick','×');del.setAttribute('aria-label','Delete');del.onclick=()=>confirm('Delete this task from Google Tasks?')&&change('DELETE');
+ r.append(tick,name,del);return r;
+}
+function fill(box,pairs,key){
+ const open=pairs.filter(([t])=>!isDone(t)),done=pairs.filter(([t])=>isDone(t));
+ box.replaceChildren(...open.map(x=>row(...x)));
+ if(!open.length)box.append(el('small','','Nothing open here.'));
+ if(done.length){const d=el('details');d.open=!!showDone[key];d.ontoggle=()=>showDone[key]=d.open;d.append(el('summary','',`Completed (${done.length})`),...done.map(x=>row(...x)));box.append(d)}
+}
+const ratio=a=>a.length?a.filter(isDone).length/a.length:0;
+
+function render(){
+ $('collection').replaceChildren(...(vault?.tasks||[]).map(t=>{const r=el('div','item');r.append(el('span','',t.title));return r}));
+ if(!current)return;
+ $('tabs').replaceChildren(...lists.map(l=>{const b=el('button',l===current?'on':'',l.title);b.onclick=()=>{current=l;render()};return b}));
+ const all=current.tasks,now=all.filter(t=>dueOf(t)===today());
+ $('tree').innerHTML=art('tree',ratio(all));
+ $('treeText').textContent=`${all.filter(isDone).length} of ${all.length} done`;
+ $('wave').innerHTML=art('wave',ratio(now));
+ $('waveText').textContent=now.length?`${now.filter(isDone).length} of ${now.length} done today`:'No tasks due today.';
+ fill($('tasks'),all.map(t=>[t,current]),'list');
+ calendar();insights();
+}
+function calendar(){
+ const y=month.getFullYear(),m=month.getMonth(),pairs=lists.flatMap(l=>l.tasks.map(t=>[t,l]));
+ $('month').textContent=month.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ const cells=[...'MTWTFSS'].map(x=>el('small','',x));
+ for(let i=(new Date(y,m,1).getDay()+6)%7;i>0;i--)cells.push(el('span'));
+ for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
+  const key=iso(new Date(y,m,n)),b=el('button',(key===picked?'sel ':'')+(pairs.some(([t])=>dueOf(t)===key)?'has':''),n);
+  b.onclick=()=>{picked=key;calendar()};cells.push(b);
+ }
+ $('cal').replaceChildren(...cells);
+ fill($('dayTasks'),pairs.filter(([t])=>dueOf(t)===picked),'day');
+}
+function insights(){
+ const pairs=lists.flatMap(l=>l.tasks.filter(t=>t.due).map(t=>[t,l]));
+ const past=pairs.filter(([t])=>isDone(t)||dueOf(t)<today());
+ const done=past.filter(([t])=>isDone(t)),onTime=done.filter(([t])=>iso(t.completed)<=dueOf(t));
+ const missed=past.filter(([t])=>!isDone(t));
+ $('score').textContent=past.length?Math.round(done.length/past.length*100)+'%':'–';
+ $('summary').textContent=`${onTime.length} on time, ${done.length-onTime.length} late, ${missed.length} missed`;
+ const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);const a=pairs.filter(([t])=>dueOf(t)===iso(d));return{n:d.getDate(),ok:a.filter(([t])=>isDone(t)).length,all:a.length}});
+ const max=Math.max(1,...days.map(d=>d.all));
+ $('bars').innerHTML=days.map(d=>`<div><i style="height:${(d.all-d.ok)/max*85}%;background:var(--red)"></i><i style="height:${d.ok/max*85}%;background:var(--green)"></i>${d.n}</div>`).join('');
+ const groups={};past.forEach(([t])=>(groups[(t.title||'').trim()]??=[]).push(t));
+ $('habits').replaceChildren(...Object.entries(groups).sort((a,b)=>b[1].length-a[1].length).slice(0,10).map(([name,a])=>{
+  const r=el('div'),m=el('meter');m.value=ratio(a);r.append(el('small','',`${name}: done ${a.filter(isDone).length} of ${a.length}`),m);return r}));
+ fill($('missed'),missed,'missed');
+}
+
+async function tickFocus(){
+ if(day!==today()){day=picked=today();$('due').value=day;if(token)run(loadAll)}
+ if(!session){$('grow').innerHTML=art($('kind').value,0);$('clock').textContent='';$('start').textContent='Start';return}
+ const left=Math.max(0,session.end-Date.now()),p=1-left/(session.mins*60000);
+ $('grow').innerHTML=art(session.kind,p);
+ $('clock').textContent=left?`${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`:'Fully grown!';
+ $('start').textContent=left?'Give up':'Saving…';
+ if(!left&&token&&!saving){
+  saving=true;
+  await run(async()=>{
+   vault??=Object.assign(await api('/users/@me/lists','POST',{title:VAULT}),{tasks:[]});
+   const icon={tree:'🌳',flower:'🌸',pet:'🐔',wave:'🌊'}[session.kind];
+   await api(`/lists/${vault.id}/tasks`,'POST',{title:`${icon} ${session.mins} min focus on ${iso(session.end)}`,status:'completed'});
+   session=null;store.set(null);await load(vault);render();$('msg').textContent='Saved to your collection.';
   });
-  if (res.status === 401) { signedOut('Your session expired. Sign in again.'); throw new Error('expired'); }
-  if (!res.ok) throw new Error('Google Tasks error ' + res.status);
-  return res.status === 204 ? null : res.json();
+  saving=false;
+ }
 }
-async function run(fn) {
-  try { $('msg').textContent = ''; await fn(); }
-  catch (e) { if (e.message !== 'expired') $('msg').textContent = e.message + '. Try again.'; }
-}
-async function getAll(path) {
-  let items = [], page = '';
-  do {
-    const data = await api(path + (page ? '&pageToken=' + page : ''));
-    items = items.concat(data.items || []);
-    page = data.nextPageToken;
-  } while (page);
-  return items;
-}
-async function loadTasks(list) {
-  list.tasks = await getAll(`/lists/${list.id}/tasks?maxResults=100&showCompleted=true&showHidden=true`);
-}
-async function loadAll() {
-  $('msg').textContent = 'Loading your tasks…';
-  lists = await getAll('/users/@me/lists?maxResults=100');
-  await Promise.all(lists.map(loadTasks));
-  current = lists[0];
-  $('msg').textContent = '';
-  render();
-}
-
-function render() {
-  if (!current) return;
-  $('tabs').replaceChildren(...lists.map(l => {
-    const b = document.createElement('button');
-    b.className = 'tab' + (l === current ? ' on' : '');
-    b.textContent = l.title;
-    b.onclick = () => { current = l; render(); };
-    return b;
-  }));
-  const all = current.tasks;
-  const done = all.filter(t => t.status === 'completed');
-  const pct = all.length ? Math.round(done.length / all.length * 100) : 0;
-  $('pct').textContent = pct + '%';
-  $('water').style.top = (100 - pct) + '%';
-
-  const stage = pct < 15 ? 0 : pct < 40 ? 1 : pct < 70 ? 2 : 3;
-  [0, 1, 2, 3].forEach(i => $('s' + i).classList.toggle('on', i === stage));
-  $('s3').style.setProperty('--s', .75 + Math.max(0, pct - 70) / 120);
-  $('fruit').style.display = pct === 100 ? '' : 'none';
-  $('stageName').textContent = pct === 100 ? 'Full tree, all done!' : ['A seed, waiting', 'A sprout', 'A growing plant', 'A young tree'][stage];
-
-  const open = all.filter(t => t.status !== 'completed');
-  const recent = done.sort((a, b) => b.completed.localeCompare(a.completed)).slice(0, 10);
-  $('tasks').replaceChildren(...[...open, ...recent].map((t, i) => row(t, current, i)));
-  if (!all.length) $('tasks').textContent = 'No tasks in this list. Add one to plant your seed.';
-}
-
-function row(t, list, i) {
-  const li = document.createElement('li');
-  const isDone = t.status === 'completed';
-  li.className = isDone ? 'done' : '';
-  li.style.animationDelay = Math.min(i, 10) * 60 + 'ms';
-  const url = `/lists/${list.id}/tasks/${t.id}`;
-  const change = (method, body) => run(async () => {
-    await api(url, method, body);
-    await loadTasks(list);
-    render(); renderDay();
-  });
-  const tick = document.createElement('button');
-  tick.className = 'tick';
-  tick.textContent = isDone ? '✓' : '';
-  tick.setAttribute('aria-label', isDone ? 'Mark as not done' : 'Mark as done');
-  tick.onclick = () => {
-    if (!isDone) burst(tick);
-    li.classList.toggle('done');
-    change('PATCH', { status: isDone ? 'needsAction' : 'completed' });
-  };
-  const name = document.createElement('span');
-  name.textContent = t.title || '(untitled)';
-  const del = document.createElement('button');
-  del.textContent = '🗑';
-  del.setAttribute('aria-label', 'Delete task');
-  del.onclick = () => { if (confirm('Delete this task from Google Tasks?')) change('DELETE'); };
-  li.append(tick, name, del);
-  return li;
-}
-
-function burst(el) {
-  const r = el.getBoundingClientRect();
-  for (let i = 0; i < 12; i++) {
-    const s = document.createElement('span');
-    s.className = 'burst';
-    s.textContent = i % 2 ? '🍃' : '✨';
-    s.style.left = r.left + 'px'; s.style.top = r.top + 'px';
-    ($('dayBox').open ? $('dayBox') : document.body).append(s);
-    s.animate([{}, { transform: `translate(${Math.random() * 200 - 100}px,${Math.random() * 200 - 130}px) rotate(360deg)`, opacity: 0 }], 900).onfinish = () => s.remove();
-  }
-}
-
-// Tasks due on the chosen day, from every list
-function renderDay() {
-  if (!$('dayBox').open) return;
-  const items = lists.flatMap(l => l.tasks.filter(t => t.due && t.due.slice(0, 10) === $('day').value).map(t => [t, l]));
-  $('dayTasks').replaceChildren(...items.map(([t, l], i) => row(t, l, i)));
-  if (!items.length) $('dayTasks').textContent = 'Nothing due on this day.';
-}
-
-function signedOut(text) {
-  token = null; lists = []; current = null;
-  if ($('dayBox').open) $('dayBox').close();
-  $('tasks').replaceChildren(); $('tabs').replaceChildren();
-  ['app', 'cal', 'signout'].forEach(id => $(id).hidden = true);
-  $('welcome').hidden = false;
-  $('msg').textContent = text;
-}
-$('signin').onclick = () => {
-  if (!window.google) { $('msg').textContent = 'Google sign-in is still loading. Try again in a moment.'; return; }
-  client = client || google.accounts.oauth2.initTokenClient({
-    client_id: CLIENT_ID,
-    scope: 'https://www.googleapis.com/auth/tasks',
-    callback: res => {
-      if (res.error) return signedOut('Sign-in failed. Try again.');
-      token = res.access_token;
-      ['app', 'cal', 'signout'].forEach(id => $(id).hidden = false);
-      $('welcome').hidden = true;
-      $('due').value = today();
-      run(loadAll);
-    }
-  });
-  client.requestAccessToken();
+$('start').onclick=()=>{
+ if(session){if(session.end>Date.now()&&!confirm('Give up this session?'))return;session=null}
+ else{const mins=Math.min(180,Math.max(1,+$('mins').value||30));session={kind:$('kind').value,mins,end:Date.now()+mins*60000}}
+ store.set(session);tickFocus();
 };
-$('signout').onclick = () => { google.accounts.oauth2.revoke(token); signedOut('Signed out.'); };
-$('cal').onclick = () => { $('day').value = today(); $('dayBox').showModal(); renderDay(); };
-$('day').onchange = renderDay;
-$('close').onclick = () => $('dayBox').close();
-$('add').onsubmit = e => {
-  e.preventDefault();
-  const list = current;
-  if (!list) return;
-  run(async () => {
-    const body = { title: $('title').value };
-    if ($('due').value) body.due = $('due').value + 'T00:00:00.000Z';
-    await api(`/lists/${list.id}/tasks`, 'POST', body);
-    $('title').value = '';
-    await loadTasks(list);
-    render();
-  });
+$('kind').onchange=tickFocus;
+function view(v){['overview','insights','focus'].forEach(id=>$(id).hidden=id!==v);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('heading').textContent=v[0].toUpperCase()+v.slice(1)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+$('prev').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1);calendar()};
+$('next').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+1,1);calendar()};
+$('add').onsubmit=e=>{e.preventDefault();const l=current;if(!l)return;run(async()=>{
+ const body={title:$('title').value},time=$('time').value;
+ if($('due').value||time)body.due=($('due').value||today())+'T00:00:00.000Z';
+ if(time)body.notes='⏰ '+time;
+ await api(`/lists/${l.id}/tasks`,'POST',body);$('title').value=$('time').value='';await load(l);render();
+})};
+function signedOut(text){token=null;$('app').hidden=$('signout').hidden=true;$('signin').hidden=false;$('heading').textContent='Task grove';$('msg').textContent=text}
+$('signin').onclick=()=>{
+ if(!window.google){$('msg').textContent='Google sign-in is still loading.';return}
+ client??=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/tasks',callback:r=>{
+  if(r.error)return signedOut('Sign-in failed.');
+  token=r.access_token;$('app').hidden=$('signout').hidden=false;$('signin').hidden=true;$('due').value=today();view('overview');run(loadAll);
+ }});
+ client.requestAccessToken();
 };
-</script>
-</body>
-</html>
+$('signout').onclick=()=>{google.accounts.oauth2.revoke(token);vault=current=null;lists=[];signedOut('Signed out.')};
+setInterval(tickFocus,1000);
+</script></body></html>
