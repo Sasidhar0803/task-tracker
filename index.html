@@ -39,19 +39,39 @@ dialog{color:var(--text);border:0;width:min(24rem,94vw)}dialog[open]{animation:i
 #days button{width:2.3rem;height:2.3rem;padding:0;border-radius:50%}#days .on{background:var(--blue)}
 @media(max-width:640px){#shell{padding:1rem 1rem 9rem}nav{left:50%;top:auto;bottom:calc(.7rem + env(safe-area-inset-bottom));translate:-50% 0;flex-direction:row}#new{bottom:6rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><style>
+:root{color-scheme:dark;--card:#ffffff12;--fill:#ffffff17;--text:#f2fbf6;--mute:#a9c2b6}
+body{background:#06150f}#scene{position:fixed;inset:0;z-index:-1;animation:fade .8s}@keyframes fade{from{opacity:0}}
+.card,.col,nav,dialog{background:linear-gradient(145deg,#ffffff1f,#ffffff08);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid #ffffff26;box-shadow:inset 0 1px #ffffff30,0 12px 40px #0006}
+dialog{background:#10291fe6}select option{background:#10291f}
+#cal,#hcal{margin-top:.6rem}.card:has(>.cal){background:linear-gradient(160deg,#27306bb0,#0c4a45a0)}.cal button{border-radius:12px}
+#shell{max-width:none;width:100%;padding:1.2rem 1.5rem 3rem 16rem}
+nav{left:.8rem;top:.8rem;bottom:.8rem;translate:none;width:14rem;align-items:stretch;padding:.7rem;border-radius:28px}
+nav::before{content:"🌿 Grove";font-size:1.5rem;font-weight:700;padding:.8rem .8rem 1.4rem}
+nav button{width:100%;display:flex;align-items:center;gap:.8rem;padding:0 1rem;font-weight:600;border-radius:16px}nav svg{width:22px;margin:0}
+#pill{border-radius:16px;background:linear-gradient(120deg,#22a06b,#1c7ed6);box-shadow:0 6px 20px #22a06b77;transition:.45s var(--ease)}
+#board{transform:scaleY(-1);align-items:flex-end;padding:1rem 0 .2rem}.col{transform:scaleY(-1)}
+#board::-webkit-scrollbar{height:10px}#board::-webkit-scrollbar-thumb{background:#ffffff55;border-radius:9px}
+#waveCard{touch-action:none;cursor:grab;position:relative;z-index:2;user-select:none}
+.fish{transform-box:fill-box;transform-origin:center;animation:swim 6s linear infinite}
+@keyframes swim{0%{transform:translateX(-35px)}48%{transform:translateX(35px)}50%{transform:translateX(35px) scaleX(-1)}98%{transform:translateX(-35px) scaleX(-1)}100%{transform:translateX(-35px)}}
+.cal i{padding:.5rem 0;border-radius:12px;background:var(--fill);font-style:normal}.cal .ok,.habit .ok{background:var(--green);color:#000}.cal .no,.habit .no{background:var(--red);color:#fff}.cal .wait{box-shadow:inset 0 0 0 2px #6ea0f7}
+.name{font-size:1.5rem;font-weight:700}
+@media(max-width:760px){#shell{padding:1rem .8rem 9rem}nav{top:auto;left:.6rem;right:.6rem;bottom:.6rem;width:auto;flex-direction:row;padding:.4rem}nav::before{display:none}nav button{flex:1;flex-direction:column;justify-content:center;gap:2px;padding:0;height:3.6rem;font-size:.7rem}}
+</style></head><body><div id="scene"></div>
 <div id="shell">
 <header><h1 id="heading">Task grove</h1><button id="signout" hidden>Sign out</button></header>
 <p id="msg" role="status"></p><button id="signin" class="on">Sign in with Google</button>
-<div id="app" hidden><nav><span id="pill"></span><button data-v="lists" aria-label="lists" title="Lists"><svg viewBox="0 0 24 24"><path d="M8 7h12M8 12h12M8 17h12M4 7h0M4 12h0M4 17h0"/></svg></button><button data-v="board" aria-label="board" title="Board"><svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v10M19 4v13"/></svg></button><button data-v="insights" aria-label="insights" title="Insights"><svg viewBox="0 0 24 24"><path d="M5 20v-6M12 20V5M19 20v-9"/></svg></button><button data-v="focus" aria-label="focus" title="Focus"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 .1 0"/></svg></button></nav>
+<div id="app" hidden><nav><span id="pill"></span><button data-v="lists" aria-label="lists" title="Lists"><svg viewBox="0 0 24 24"><path d="M8 7h12M8 12h12M8 17h12M4 7h0M4 12h0M4 17h0"/></svg><span>Lists</span></button><button data-v="board" aria-label="board" title="Board"><svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v10M19 4v13"/></svg><span>Board</span></button><button data-v="insights" aria-label="insights" title="Insights"><svg viewBox="0 0 24 24"><path d="M5 20v-6M12 20V5M19 20v-9"/></svg><span>Insights</span></button><button data-v="focus" aria-label="focus" title="Focus"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 .1 0"/></svg><span>Focus</span></button></nav>
 <section id="lists"><div class="scroll" id="tabs"></div><div class="grid">
-<div class="card"><h2>Due today</h2><div id="wave"></div><p id="waveText"></p></div>
+<div class="card" id="waveCard" title="Drag to move, double-click to reset"><h2>Due today</h2><div id="wave"></div><p id="waveText"></p></div>
 <div class="card"><div class="head"><button id="prev">‹</button><h2 id="month"></h2><button id="next">›</button></div><div class="cal" id="cal"></div><div id="dayTasks"></div></div></div></section>
 <section id="board" hidden></section>
-<section id="insights" hidden><div class="row"><h2>Last 10 days in</h2><select id="src"></select></div><div class="grid">
-<div class="card"><h2>Scheduled tasks completed</h2><div class="big" id="score"></div><p id="summary"></p></div>
-<div class="card"><h2>Day by day</h2><div id="habits"></div></div>
-<div class="card"><h2>Missed</h2><div id="missed"></div></div></div></section>
+<section id="insights" hidden><div class="row"><h2>Daily tasks list</h2><select id="src"></select></div><div class="grid">
+<div class="card"><small>🏆 Most consistent</small><div class="name" id="best"></div></div>
+<div class="card"><small>⚠️ Most neglected</small><div class="name" id="worst"></div></div>
+<div class="card"><h2>Last 10 days</h2><select id="habit"></select><div class="cal" id="hcal"></div><p id="summary"></p></div>
+<div class="card"><h2>Missed days per task</h2><div id="habits"></div></div></div></section>
 <section id="focus" hidden>
  <div class="grid">
   <div class="card"><h2>Focus session</h2>
@@ -109,7 +129,9 @@ function art(kind,p){
  let s='';
  if(kind==='wave'){
   let d='M0 0';for(let i=0;i<4;i++)d+='q25 -12 50 0t50 0';
-  return `<svg viewBox="0 0 200 200"><clipPath id="round"><circle cx="100" cy="100" r="85"/></clipPath><g clip-path="url(#round)"><g transform="translate(0 ${190-p*190})"><path class="flow" ${phase} d="${d}V220H0Z" fill="#6ea0f7"/></g></g><circle cx="100" cy="100" r="88" fill="none" stroke="#6ea0f7" stroke-width="4"/><text x="100" y="112" text-anchor="middle" font-size="36" font-weight="700" fill="#fff">${Math.round(p*100)}%</text></svg>`;
+  const y=190-Math.max(p,.25)*180;
+  const fish=['#ffd166','#ff7a59','#f9a8d4'].map((f,i)=>{const x=[60,110,80][i],fy=y+22+i*(160-y)/3;return `<g class="fish" style="animation-delay:-${(Date.now()+i*1900)%6000}ms"><path d="M${x} ${fy}q12 -10 26 0q-14 10 -26 0l-10 -8v16z" fill="${f}"/><circle cx="${x+19}" cy="${fy-1}" r="1.6" fill="#000"/></g>`}).join('');
+  return `<svg viewBox="0 0 200 200"><clipPath id="c${y|0}"><circle cx="100" cy="100" r="86"/></clipPath><g clip-path="url(#c${y|0})"><g transform="translate(0 ${y})"><path class="flow" ${phase} d="${d}V220H0Z" fill="#1c7ed6" opacity=".85"/></g>${fish}</g><circle cx="100" cy="100" r="89" fill="none" stroke="#9bd4ff" stroke-width="4"/><text x="100" y="60" text-anchor="middle" font-size="32" font-weight="700" fill="#fff">${Math.round(p*100)}%</text></svg>`;
  }
  if(kind==='pet'){
   if(p<.4)s=`<ellipse cx="100" cy="140" rx="30" ry="40" fill="#f5e9d0"/>`+(p>.2?'<path d="M72 135l14 -10 12 14 14 -15 17 12" fill="none" stroke="#6b5b45" stroke-width="3"/>':'');
@@ -194,6 +216,7 @@ function render(){
  board();
  $('tabs').replaceChildren(...lists.map(l=>{const b=el('button',l===current?'on':'',l.title);b.onclick=()=>{current=l;render()};return b}));
  const now=(current?.tasks||[]).filter(t=>dueOf(t)===today());
+ $('waveCard').hidden=!current||current!==daily();
  $('wave').innerHTML=art('wave',ratio(now));
  $('waveText').textContent=now.length?`${now.filter(isDone).length} of ${now.length} done today`:'No tasks due today.';
  calendar();insights();
@@ -210,22 +233,39 @@ function calendar(){
  $('cal').replaceChildren(...cells);
  fill($('dayTasks'),pairs.filter(([t])=>dueOf(t)===picked),'day');
 }
+let dailyId;try{dailyId=localStorage.getItem('daily')}catch{}
+const daily=()=>lists.find(l=>l.id===dailyId)||lists.find(l=>/daily/i.test(l.title))||lists[0];
 function insights(){
- const sel=$('src'),l=lists.find(x=>x.id===sel.value)||lists.find(x=>/daily/i.test(x.title))||lists[0];
- sel.replaceChildren(...lists.map(x=>new Option(x.title,x.id)));
- if(!l)return;sel.value=l.id;
- const days=[...Array(10)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-9+i);return iso(d)});
- const tasks=l.tasks.filter(t=>days.includes(dueOf(t))),done=tasks.filter(isDone),missed=tasks.filter(t=>!isDone(t)&&dueOf(t)<today());
- const n=done.length+missed.length;
- $('score').textContent=n?Math.round(done.length/n*100)+'%':'–';
- $('summary').textContent=`${done.length} done, ${missed.length} missed, ${tasks.length-n} still open today`;
- const groups={};tasks.forEach(t=>(groups[t.title||'(untitled)']??=[]).push(t));
- $('habits').replaceChildren(...Object.entries(groups).map(([name,a])=>{
-  const box=el('div'),g=el('div','habit');
-  days.forEach(k=>{const x=a.filter(t=>dueOf(t)===k);g.append(el('i',!x.length?'':x.every(isDone)?'ok':k<today()?'no':'wait',D(k).getDate()))});
-  box.append(el('b','',name),g);return box}));
- if(!tasks.length)$('habits').textContent='No scheduled tasks in these 10 days.';
- fill($('missed'),missed.map(t=>[t,l]),'missed');
+ const l=daily();$('src').replaceChildren(...lists.map(x=>new Option(x.title,x.id)));
+ if(!l)return;$('src').value=l.id;
+ const back=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)},days=[...Array(10)].map((_,i)=>back(9-i));
+ const groups={};l.tasks.forEach(t=>(groups[(t.title||'(untitled)').trim()]??=[]).push(t));
+ // Every task here counts as daily; a day with no completion is a miss
+ const stats=Object.entries(groups).filter(([,a])=>a.some(t=>t.due)).map(([name,a])=>{
+  const key=t=>dueOf(t)||(isDone(t)?iso(t.completed):''),first=a.map(key).filter(Boolean).sort()[0];
+  const done=new Set(a.filter(isDone).map(key)),has=new Set(a.map(key));
+  const sparse=a.map(ruleOf).some(r=>r&&!(r.unit==='day'&&r.every===1));
+  const marks=days.map(k=>done.has(k)?'ok':k<first||(sparse&&!has.has(k))?'':k<today()?'no':'wait');
+  const ok=marks.filter(m=>m==='ok').length,no=marks.filter(m=>m==='no').length;
+  return{name,marks,ok,no,rate:ok+no?ok/(ok+no):null};
+ });
+ const rated=stats.filter(s=>s.rate!==null).sort((a,b)=>b.rate-a.rate||b.ok-a.ok);
+ const top=rated[0],low=rated[rated.length-1];
+ $('best').textContent=top?.ok?`${top.name} (${top.ok} of ${top.ok+top.no} days)`:'No completions yet';
+ $('worst').textContent=low?.no?`${low.name} (missed ${low.no} days)`:'Nothing missed';
+ const pick=$('habit').value;
+ $('habit').replaceChildren(new Option('All tasks',''),...stats.map(s=>new Option(s.name,s.name)));
+ const one=stats.find(s=>s.name===pick);$('habit').value=one?pick:'';
+ const state=i=>{const m=one?[one.marks[i]]:stats.map(s=>s.marks[i]);return ['no','wait','ok'].find(x=>m.includes(x))||''};
+ const cells=[...'MTWTFSS'].map(x=>el('small','',x)),start=D(days[0]);
+ start.setDate(start.getDate()-(start.getDay()+6)%7);
+ for(const d=start;iso(d)<=today()||d.getDay()!==1;d.setDate(d.getDate()+1)){const i=days.indexOf(iso(d));cells.push(el('i',i<0?'':state(i),d.getDate()))}
+ $('hcal').replaceChildren(...cells);
+ $('summary').textContent=`Missed on ${days.filter((_,i)=>state(i)==='no').length} of the last 10 days`;
+ $('habits').replaceChildren(...stats.sort((a,b)=>b.no-a.no).map(s=>{
+  const box=el('div'),g=el('div','habit');s.marks.forEach((m,i)=>g.append(el('i',m,D(days[i]).getDate())));
+  box.append(el('b','',s.name),el('small','',`Missed ${s.no} days, completed ${s.ok}`),g);return box}));
+ if(!stats.length)$('habits').textContent='No scheduled tasks in this list.';
 }
 async function tickFocus(){
  if(day!==today()){day=picked=today();if(token)run(loadAll)}
@@ -251,16 +291,32 @@ $('start').onclick=()=>{
  store.set(session);tickFocus();
 };
 $('kind').onchange=tickFocus;
+const art2=(a,b,s)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 400' preserveAspectRatio='xMidYMax slice'>${s}</svg>`)}") center bottom/cover,linear-gradient(${a},${b})`;
+const pines=(y,size,fill)=>{let s=`M0 400V${y}`;for(let x=0;x<800;x+=40){const t=size+(x*7%50);s+=`L${x+20} ${y-t}L${x+40} ${y}`}return `<path d='${s}V400Z' fill='${fill}'/>`};
+const hill=(y,c)=>`<path d='M0 ${y}Q200 ${y-90} 400 ${y}T800 ${y}V400H0Z' fill='${c}'/>`;
+const moon="<circle cx='600' cy='90' r='30' fill='#fdf3c4' opacity='.8'/>";
+const scenes={
+ lists:art2('#04161c','#12463a',moon+pines(320,60,'#0d3329')+pines(385,75,'#05180f')),
+ board:art2('#0a1230','#274060',moon+"<path d='M0 400L170 150L300 300L470 100L800 400Z' fill='#182a47'/><path d='M0 400L90 270L230 370L420 240L650 380L800 250V400Z' fill='#0d1a2c'/>"+pines(400,30,'#06140f')),
+ insights:art2('#030817','#0b3040',"<path d='M0 130Q200 30 400 120T800 70' fill='none' stroke='#3df5a7' stroke-width='50' opacity='.18'/><path d='M0 180Q250 90 450 170T800 140' fill='none' stroke='#8b7bff' stroke-width='35' opacity='.2'/>"+hill(340,'#08231f')+hill(385,'#041410')),
+ focus:art2('#150d2e','#3b2a4a',moon+hill(310,'#1f3a2e')+hill(360,'#122a1f')+[60,190,330,470,590,720].map((x,i)=>`<circle cx='${x}' cy='${250+i*37%110}' r='3' fill='#ffe27a'/>`).join(''))};
 function view(v){
  ['lists','board','insights','focus'].forEach(id=>$(id).hidden=id!==v);
- document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);if(on)$('pill').style.translate=`${b.offsetLeft}px ${b.offsetTop}px`});
+ document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);if(on)Object.assign($('pill').style,{translate:`${b.offsetLeft}px ${b.offsetTop}px`,width:b.offsetWidth+'px',height:b.offsetHeight+'px'})});
+ $('scene').style.background=scenes[v];$('scene').getAnimations().forEach(a=>{a.cancel();a.play()});
  $('heading').textContent=v[0].toUpperCase()+v.slice(1);
 }
+$('scene').style.background=scenes.lists;
+const wc=$('waveCard');let off=[0,0],grab;
+wc.onpointerdown=e=>{grab=[e.clientX-off[0],e.clientY-off[1]];wc.setPointerCapture(e.pointerId)};
+wc.onpointermove=e=>{if(grab){off=[e.clientX-grab[0],e.clientY-grab[1]];wc.style.translate=`${off[0]}px ${off[1]}px`}};
+wc.onpointerup=wc.onpointercancel=()=>grab=null;
+wc.ondblclick=()=>{off=[0,0];wc.style.translate=''};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
 addEventListener('resize',()=>{const b=document.querySelector('nav .on');if(b)view(b.dataset.v)});
 $('prev').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1);calendar()};
 $('next').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+1,1);calendar()};
-$('src').onchange=insights;
+$('src').onchange=()=>{dailyId=$('src').value;try{localStorage.setItem('daily',dailyId)}catch{}render()};$('habit').onchange=insights;
 [...'SMTWTFS'].forEach((x,i)=>{const b=el('button','',x);b.type='button';b.dataset.d=i;b.onclick=()=>b.classList.toggle('on');$('days').append(b)});
 function sync(){const u=$('unit').value;$('rep').hidden=!u;$('days').hidden=u!=='week';$('domRow').hidden=u!=='month'&&u!=='year';$('untilRow').hidden=$('ends').value!=='on';$('countRow').hidden=$('ends').value!=='after'}
 function openSheet(l){
